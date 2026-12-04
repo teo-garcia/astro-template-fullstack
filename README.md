@@ -20,15 +20,15 @@ ecosystem
 
 ## Features
 
-| Category         | Technologies                                |
-| ---------------- | ------------------------------------------- |
-| **Framework**    | Astro 7 with React islands and SSR build    |
-| **UI**           | React 19, Tailwind CSS 4, Lucide Icons      |
-| **Data**         | TanStack Query for client-side data flows   |
-| **Type Safety**  | TypeScript with shared config presets       |
-| **Testing**      | Vitest, Testing Library, Playwright, MSW    |
-| **Code Quality** | ESLint, Prettier, Husky, lint-staged        |
-| **Deploy**       | Vercel-ready CI/CD and container references |
+| Category         | Technologies                               |
+| ---------------- | ------------------------------------------ |
+| **Framework**    | Astro 7 with React islands, static output  |
+| **UI**           | React 19, Tailwind CSS 4, Lucide Icons     |
+| **Data**         | TanStack Query for client-side data flows  |
+| **Type Safety**  | TypeScript with shared config presets      |
+| **Testing**      | Vitest, Testing Library, Playwright, MSW   |
+| **Code Quality** | ESLint, Prettier, Husky, lint-staged       |
+| **Deploy**       | AWS static-web profile and container image |
 
 ---
 
@@ -98,8 +98,9 @@ Astro page conventions own route-state wiring:
 ## Security Headers
 
 `src/middleware.ts` applies the default security headers when the app runs in
-server mode. `vercel.json` applies the same deployment headers to static assets
-and static output: Content Security Policy, Cross-Origin-Opener-Policy,
+server mode. For static output, the deployment applies the same headers (the AWS
+static-web profile in `terraform-template-baseline` uses a CloudFront response
+headers policy): Content Security Policy, Cross-Origin-Opener-Policy,
 Permissions-Policy, Referrer-Policy, X-Content-Type-Options, and
 X-Frame-Options.
 
