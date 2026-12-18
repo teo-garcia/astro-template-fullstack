@@ -97,15 +97,20 @@ Astro page conventions own route-state wiring:
 
 ## Security Headers
 
-`src/middleware.ts` applies the default security headers when the app runs in
-server mode. For static output, the deployment applies the same headers (the AWS
-static-web profile in `terraform-template-baseline` uses a CloudFront response
-headers policy): Content Security Policy, Cross-Origin-Opener-Policy,
+`src/lib/security-headers.ts` is the header baseline. `astro preview` (the
+Docker runtime) sends it through `server.headers` in `astro.config.ts` on pages,
+assets and the API, but not on its own 404 responses. `src/middleware.ts` covers
+server mode. For static hosting, the deployment applies the same headers (the
+AWS static-web profile in `terraform-template-baseline` uses a CloudFront
+response headers policy): Content Security Policy, Cross-Origin-Opener-Policy,
 Permissions-Policy, Referrer-Policy, X-Content-Type-Options, and
 X-Frame-Options.
 
 HSTS is intentionally deployment-owned because TLS termination and domain
 preload policy belong to the hosting layer.
+
+`pnpm test:e2e` also runs an axe-core accessibility check (serious and critical
+violations fail) on the home and not-found pages in light and dark mode.
 
 ---
 
