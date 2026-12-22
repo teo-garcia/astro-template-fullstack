@@ -7,6 +7,8 @@ export interface HealthResponse {
   version: string
 }
 
+export const healthQueryKey = ['health'] as const
+
 const HEALTH_STATUSES = new Set<HealthStatus>(['ok', 'degraded', 'down'])
 const HEALTH_VERSION = '0.2.0'
 

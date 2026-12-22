@@ -10,4 +10,5 @@ export default defineConfig([
   ...sharedReact,
   ...astroPlugin.configs.recommended,
   ...sharedPlaywright,
+  { rules: { 'no-console': 'error' } },
 ])

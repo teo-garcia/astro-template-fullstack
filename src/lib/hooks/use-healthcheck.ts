@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { parseHealthResponse } from '~/lib/health'
+import { healthQueryKey, parseHealthResponse } from '~/lib/health'
 
 const fetchHealth = async () => {
   const response = await fetch('/api/health')
@@ -15,7 +15,7 @@ const fetchHealth = async () => {
 const useHealthcheck = () => {
   return useQuery({
     queryFn: fetchHealth,
-    queryKey: ['health'],
+    queryKey: healthQueryKey,
   })
 }
 
