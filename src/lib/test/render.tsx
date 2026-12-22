@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import {
   render as tlRender,
   renderHook as tlRenderHook,
@@ -8,8 +8,10 @@ import {
 import { ThemeProvider } from 'better-themes'
 import { useState } from 'react'
 
+import { createQueryClient } from '~/lib/query-client'
+
 const createTestQueryClient = () =>
-  new QueryClient({
+  createQueryClient({
     defaultOptions: {
       mutations: { retry: false },
       queries: { gcTime: 0, retry: false },

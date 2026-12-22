@@ -1,4 +1,11 @@
-import { QueryClient, type QueryClientConfig } from '@tanstack/react-query'
+import {
+  QueryCache,
+  QueryClient,
+  type QueryClientConfig,
+} from '@tanstack/react-query'
+
+import { healthQueryKey } from '~/lib/health'
+import { createHealthFileLogger } from '~/lib/health-logger'
 
 export const queryClientConfig: QueryClientConfig = {
   defaultOptions: {
@@ -13,4 +20,15 @@ export const queryClientConfig: QueryClientConfig = {
   },
 }
 
-export const createQueryClient = () => new QueryClient(queryClientConfig)
+export function createQueryClient(config = queryClientConfig) {
+  const logHealthFile = createHealthFileLogger()
+  // Observe the settled query once, after retries, even with cached data.
+  const queryCache = new QueryCache({
+    onSettled(_data, _error, { queryKey, state }) {
+      if (queryKey.length === 1 && queryKey[0] === healthQueryKey[0]) {
+        logHealthFile(state.status === 'success' ? 'reachable' : 'unreachable')
+      }
+    },
+  })
+  return new QueryClient({ ...config, queryCache })
+}
