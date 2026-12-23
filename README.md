@@ -11,8 +11,7 @@ testing**
 [![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)](https://astro.build)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 
-Part of the [@teo-garcia/templates](https://github.com/teo-garcia/templates)
-ecosystem
+Part of the [@teo-garcia/stack](https://github.com/teo-garcia/stack) ecosystem
 
 </div>
 
@@ -100,9 +99,8 @@ Astro page conventions own route-state wiring:
 `src/lib/security-headers.ts` is the header baseline. `astro preview` (the
 Docker runtime) sends it through `server.headers` in `astro.config.ts` on pages,
 assets and the API, but not on its own 404 responses. `src/middleware.ts` covers
-server mode. For static hosting, the deployment applies the same headers (the
-AWS static-web profile in `terraform-template-baseline` uses a CloudFront
-response headers policy): Content Security Policy, Cross-Origin-Opener-Policy,
+server mode. For static hosting, configure the host to send the same headers,
+including Content Security Policy, Cross-Origin-Opener-Policy,
 Permissions-Policy, Referrer-Policy, X-Content-Type-Options, and
 X-Frame-Options.
 
@@ -132,7 +130,6 @@ violations fail) on the home and not-found pages in light and dark mode.
 | `next-template-fullstack`         | Next.js full-stack app        |
 | `react-router-template-fullstack` | React Router full-stack app   |
 | `tanstack-template-fullstack`     | TanStack Start full-stack app |
-| `expo-template-mobile`            | Expo mobile app               |
 
 ---
 
