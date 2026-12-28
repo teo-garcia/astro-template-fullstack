@@ -1,7 +1,4 @@
-# ================================
-# Dependencies Stage
-# ================================
-FROM node:24-alpine AS deps
+FROM node:24-alpine AS builder
 
 RUN corepack enable
 
@@ -10,57 +7,25 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Install runtime dependencies in a fresh layer. Pruning dependencies copied
-# from another stage can rename directories across overlay filesystem layers.
-FROM node:24-alpine AS production-deps
-
-RUN corepack enable
-WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN CI=true HUSKY=0 pnpm install --prod --frozen-lockfile --ignore-scripts
-
-# ================================
-# Build Stage
-# ================================
-FROM node:24-alpine AS builder
-
-RUN corepack enable
-
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+ARG PUBLIC_SITE_URL=http://localhost:3000
 RUN pnpm build
+RUN node docker/write-security-headers.mjs
 
+FROM nginx:1.31-alpine-slim AS production
 
-# ================================
-# Production Stage
-# ================================
-FROM node:24-alpine AS production
+RUN apk upgrade --no-cache
 
-RUN apk add --no-cache dumb-init
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder /tmp/security-headers.conf /etc/nginx/security-headers.conf
+COPY --from=builder /app/dist/ /srv/site/
 
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S astro -u 1001
-
-WORKDIR /app
-RUN chown astro:nodejs /app
-
-COPY --from=production-deps --chown=astro:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=astro:nodejs /app/dist ./dist
-COPY --from=builder --chown=astro:nodejs /app/package.json ./package.json
-
-USER astro
-
+USER nginx
 EXPOSE 3000
 
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=3000
-
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:3000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
 
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "./node_modules/astro/bin/astro.mjs", "preview", "--host", "0.0.0.0", "--port", "3000"]
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]
