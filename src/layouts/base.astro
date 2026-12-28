@@ -1,8 +1,7 @@
 ---
 import '~/styles/app.css'
 import { ClientRouter } from 'astro:transitions'
-import { HealthStatus } from '~/components/health-status/health-status'
-import { Providers } from '~/components/providers'
+import { SiteControls } from '~/components/site-controls'
 import { getCanonicalUrl, siteMetadata } from '~/lib/seo'
 
 interface Props {
@@ -41,13 +40,9 @@ const canonicalUrl = getCanonicalUrl(Astro.url.pathname)
     <ClientRouter />
   </head>
   <body>
-    <Providers client:load>
-      <div class='min-h-screen'>
-        <main id='main-content'>
-          <slot />
-        </main>
-      </div>
-    </Providers>
-    <HealthStatus client:load />
+    <SiteControls client:load />
+    <main id='main-content' class='min-h-screen'>
+      <slot />
+    </main>
   </body>
 </html>

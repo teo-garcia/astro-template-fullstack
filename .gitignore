@@ -8,8 +8,11 @@ coverage/
 .DS_Store
 
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+.vercel*
+vercel.json
+vercel.ts
 
 .vscode/*
 !.vscode/settings.json

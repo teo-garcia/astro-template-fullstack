@@ -15,8 +15,8 @@ export default defineConfig({
   output: 'static',
   server: {
     port: 3000,
-    // Static output has no request-time middleware; `astro preview` (the Docker
-    // runtime) sends these on pages, assets and the API, but not on its 404s.
+    // Local server headers. The production image generates nginx directives
+    // from the same baseline.
     headers: Object.fromEntries(securityHeaders),
   },
   vite: {

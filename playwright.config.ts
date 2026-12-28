@@ -17,9 +17,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    // Keep Astro in the foreground when an agent runs Playwright.
+    command: 'pnpm dev --ignore-lock',
     url: 'http://localhost:3000',
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
 })

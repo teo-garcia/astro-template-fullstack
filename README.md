@@ -41,10 +41,50 @@ Part of the [@teo-garcia/stack](https://github.com/teo-garcia/stack) ecosystem
 ## Quick Start
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env
 pnpm dev
 ```
+
+Open `http://localhost:3000`. The site works independently of any backend. For a
+production build, set `PUBLIC_SITE_URL` in the build environment so canonical
+links and the sitemap use the same origin.
+
+```bash
+PUBLIC_SITE_URL=https://example.org pnpm build
+```
+
+Deploy the contents of `dist/`. The build generates `/api/health` as a static
+file. It reports the build timestamp and makes no live service checks.
+
+### Production image
+
+The production image serves `dist/` with nginx on port 3000. Set
+`PUBLIC_SITE_URL` at build time to use your site's origin in the canonical links
+and sitemap. Use `pnpm preview` to check a local build.
+
+```bash
+docker build -f docker/Dockerfile --build-arg PUBLIC_SITE_URL=https://example.org -t astro-site .
+docker run --rm -p 127.0.0.1:3000:3000 astro-site
+```
+
+### Development with Docker Compose
+
+Run `docker compose up --build` to start only Astro. Use
+`APP_PORT=3100 docker compose up --build` for `http://localhost:3100`. Compose
+uses `APP_PORT`, then `PORT`, then 3000. The container listens on 3000. With a
+numeric host port, `PUBLIC_SITE_URL` defaults to `http://localhost:<port>`. To
+bind to loopback, set the matching public URL explicitly.
+
+```bash
+APP_PORT=127.0.0.1:3100 PUBLIC_SITE_URL=http://127.0.0.1:3100 docker compose up --build
+```
+
+When upgrading, comment out the old `APP_PORT` default in `.env` to use the
+`PORT` fallback. For an automatic public URL with a numeric port, comment out
+the old `PUBLIC_SITE_URL` default. If the previous database and Redis services
+are unused, run `docker compose down` with the old file before upgrading. This
+preserves their named volumes.
 
 ---
 
@@ -96,13 +136,11 @@ Astro page conventions own route-state wiring:
 
 ## Security Headers
 
-`src/lib/security-headers.ts` is the header baseline. `astro preview` (the
-Docker runtime) sends it through `server.headers` in `astro.config.ts` on pages,
-assets and the API, but not on its own 404 responses. `src/middleware.ts` covers
-server mode. For static hosting, configure the host to send the same headers,
-including Content Security Policy, Cross-Origin-Opener-Policy,
-Permissions-Policy, Referrer-Policy, X-Content-Type-Options, and
-X-Frame-Options.
+`src/lib/security-headers.ts` is the header baseline. The production image
+applies these headers to pages, assets, health responses and error pages. For
+other static hosting, configure the host to send the same headers, including
+Content Security Policy, Cross-Origin-Opener-Policy, Permissions-Policy,
+Referrer-Policy, X-Content-Type-Options, and X-Frame-Options.
 
 HSTS is intentionally deployment-owned because TLS termination and domain
 preload policy belong to the hosting layer.

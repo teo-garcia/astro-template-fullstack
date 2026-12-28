@@ -5,7 +5,7 @@ import { defineConfig } from 'eslint/config'
 import astroPlugin from 'eslint-plugin-astro'
 
 export default defineConfig([
-  { ignores: ['.astro/**'] },
+  { ignores: ['.vercel*', 'vercel.ts', '.astro/**'] },
   ...base,
   ...sharedReact,
   ...astroPlugin.configs.recommended,
