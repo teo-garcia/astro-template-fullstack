@@ -56,3 +56,28 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test.describe('static pages', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } })
+
+  test('return home by keyboard without JavaScript', async ({ page }) => {
+    const response = await page.goto('/this-page-does-not-exist')
+    expect(response?.status()).toBe(404)
+    await expect(
+      page.getByRole('heading', { name: 'Page not found' })
+    ).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Return home' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/')
+    await expect(
+      page.getByRole('main').getByRole('heading', { level: 1 })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: /Theme switcher/ })
+    ).toHaveCount(0)
+    await expect(
+      page.getByRole('status').filter({ hasText: 'CHECKING' })
+    ).toHaveCount(0)
+  })
+})

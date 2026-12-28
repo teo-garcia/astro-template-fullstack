@@ -1,9 +1,6 @@
-import { QueryClientProvider } from '@tanstack/react-query'
 import { LoaderCircle } from 'lucide-react'
-import { useState } from 'react'
 
 import { useHealthcheck } from '~/lib/hooks/use-healthcheck'
-import { createQueryClient } from '~/lib/query-client'
 
 const HEALTH_STATUS_DOT = {
   degraded: 'bg-yellow-500 ring-yellow-500/20',
@@ -11,11 +8,7 @@ const HEALTH_STATUS_DOT = {
   ok: 'bg-green-500 ring-green-500/20',
 }
 
-// Exported for tests: `HealthStatus` below owns a production QueryClient
-// (retry: 2), which would outlive a test's timeout on the error path. Tests
-// render this against the shared test providers instead, exactly like the other
-// templates.
-export function HealthStatusContent() {
+export function HealthStatus() {
   const healthQuery = useHealthcheck()
   const health = healthQuery.data
   const statusLabel = healthQuery.isPending
@@ -47,18 +40,5 @@ export function HealthStatusContent() {
         </span>
       </span>
     </div>
-  )
-}
-
-// Astro hydrates each island separately, so this island cannot read the React
-// context published by the `Providers` island in `base.astro`. It owns the
-// QueryClient it needs instead.
-export function HealthStatus() {
-  const [queryClient] = useState(createQueryClient)
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <HealthStatusContent />
-    </QueryClientProvider>
   )
 }

@@ -2,7 +2,7 @@ import axe from 'axe-core'
 
 import { render, screen } from '~/lib/test/render'
 
-import { HealthStatusContent as HealthStatus } from './health-status'
+import { HealthStatus } from './health-status'
 
 const originalFetch = globalThis.fetch
 

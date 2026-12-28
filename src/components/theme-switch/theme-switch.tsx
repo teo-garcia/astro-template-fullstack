@@ -1,19 +1,10 @@
 import { useTheme } from 'better-themes'
 import { Laptop, Moon, Sun } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
 
 type ThemeMode = 'light' | 'dark' | 'system'
 
-const noop = () => {}
-const subscribe = () => noop
-const getClientSnapshot = () => true
-const getServerSnapshot = () => false
-const useIsMounted = () =>
-  useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot)
-
 export const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme()
-  const mounted = useIsMounted()
 
   const activeTheme: ThemeMode = (theme ?? 'system') as ThemeMode
 
@@ -48,23 +39,11 @@ export const ThemeSwitch = () => {
   return (
     <button
       onClick={() => setTheme(getNextTheme())}
-      aria-label={
-        mounted
-          ? `Theme switcher, current mode: ${activeTheme}`
-          : 'Theme switcher'
-      }
+      aria-label={`Theme switcher, current mode: ${activeTheme}`}
       className='fixed right-4 top-4 rounded-lg border p-2 transition-colors duration-200 hover:bg-accent hover:text-accent-foreground md:right-8 md:top-8'
-      title={
-        mounted
-          ? `Current theme: ${activeTheme}. Click to switch to ${getNextTheme()}`
-          : 'Theme switcher'
-      }
+      title={`Current theme: ${activeTheme}. Click to switch to ${getNextTheme()}`}
     >
-      {mounted ? (
-        getCurrentIcon()
-      ) : (
-        <Laptop className='size-5' aria-hidden='true' />
-      )}
+      {getCurrentIcon()}
     </button>
   )
 }
